@@ -171,7 +171,7 @@ enum Subtarget : u32 {
 	Subtarget_iPhone,
 	Subtarget_iPhoneSimulator,
 	Subtarget_Android,
-	
+
 	Subtarget_COUNT,
 	Subtarget_Invalid,    // NOTE(harold): Must appear after _COUNT as this is not a real subtarget
 };
@@ -965,7 +965,7 @@ gb_internal TargetOsKind get_target_os_from_string(String str, Subtarget *subtar
 
 			if (str_eq_ignore_case(subtarget, "generic") || str_eq_ignore_case(subtarget, "default")) {
 				*subtarget_ = Subtarget_Default;
-				
+
 			} else {
 				for (isize i = 1; i < Subtarget_COUNT; i++) {
 					if (str_eq_ignore_case(subtarget_strings[i], subtarget)) {
@@ -1716,7 +1716,7 @@ gb_internal String normalize_minimum_os_version_string(String version) {
 
 gb_internal void init_build_context_error_pos_style() {
 	build_context.ODIN_ERROR_POS_STYLE = ErrorPosStyle_Default;
-	
+
 	char const *found = gb_get_env("ODIN_ERROR_POS_STYLE", permanent_allocator());
 	if (found) {
 		ErrorPosStyle kind = ErrorPosStyle_Default;
@@ -2196,15 +2196,15 @@ gb_internal bool check_target_feature_is_enabled(String const &feature, String *
 
 		String plus_str  = concatenate_strings(temporary_allocator(), make_string_c("+"), feature_str);
 		String minus_str = concatenate_strings(temporary_allocator(), make_string_c("-"), feature_str);
-		
+
 		bool has_raw   = string_set_exists(&build_context.target_features_set, feature_str);
 		bool has_plus  = string_set_exists(&build_context.target_features_set, plus_str);
 		bool has_minus = string_set_exists(&build_context.target_features_set, minus_str);
-		
+
 		// NOTE(jakubtomsu): this way "feature" and "+feature" is ALWAYS equivalent,
 		// and also allows the minus sign to do a final override.
 		bool is_enabled = (has_plus || has_raw) && !has_minus;
-		
+
 		if (want_enabled != is_enabled) {
 			if (not_enabled) *not_enabled = str;
 			return false;
@@ -2225,6 +2225,22 @@ gb_internal bool check_target_feature_is_superset_of(String const &superset, Str
 		}
 	}
 	return true;
+}
+
+gb_internal bool target_supports_f32() {
+	switch (build_context.metrics.arch) {
+		case TargetArch_riscv64:
+			return check_target_feature_is_enabled(str_lit("f"), nullptr);
+	}
+	return false;
+}
+
+gb_internal bool target_supports_f64() {
+	switch (build_context.metrics.arch) {
+		case TargetArch_riscv64:
+			return check_target_feature_is_enabled(str_lit("d"), nullptr);
+	}
+	return false;
 }
 
 gb_internal String infer_object_extension_from_build_context() {
